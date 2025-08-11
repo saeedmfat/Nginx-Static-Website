@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  web:
+    image: static-website
+    build: .
+    container_name: static-website
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./static:/usr/share/nginx/html:ro
+      - ./nginx/logs:/var/log/nginx
+    environment:
+      - NGINX_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - web-network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+networks:
+  web-network:
+    driver: bridge
